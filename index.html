@@ -28,6 +28,67 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Password Gate -->
+  <div id="password-gate" class="password-gate">
+    <div class="password-box">
+      <svg class="password-logo" viewBox="0 0 32 32" width="48" height="48" fill="none">
+        <rect x="2" y="2" width="28" height="28" rx="6" stroke="#22c55e" stroke-width="2"/>
+        <circle cx="10" cy="12" r="2" fill="#22c55e"/>
+        <circle cx="22" cy="12" r="2" fill="#22c55e"/>
+        <circle cx="16" cy="22" r="2" fill="#22c55e"/>
+        <circle cx="10" cy="22" r="2" fill="#22c55e"/>
+        <circle cx="22" cy="22" r="2" fill="#22c55e"/>
+      </svg>
+      <h2 class="password-title">Casino Ops</h2>
+      <p class="password-subtitle">Enter access code</p>
+      <input type="password" id="password-input" class="password-input" placeholder="Code" maxlength="10" autofocus>
+      <button id="password-submit" class="password-btn">Enter</button>
+      <p id="password-error" class="password-error hidden">Wrong code</p>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const HASH = '44c59909f17c296d6f2ec4a53efac3a951add75aa67616d9c5d9d2f5fbb44f04';
+      const gate = document.getElementById('password-gate');
+      const input = document.getElementById('password-input');
+      const btn = document.getElementById('password-submit');
+      const err = document.getElementById('password-error');
+      const appEl = document.getElementById('app-content');
+
+      async function hashCode(str) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      async function checkPassword() {
+        const h = await hashCode(input.value);
+        if (h === HASH) {
+          gate.classList.add('hidden');
+          appEl.classList.remove('hidden');
+          sessionStorage.setItem('co_auth', '1');
+          if (typeof initApp === 'function') initApp();
+        } else {
+          err.classList.remove('hidden');
+          input.value = '';
+          input.focus();
+          setTimeout(() => err.classList.add('hidden'), 2000);
+        }
+      }
+
+      btn.addEventListener('click', checkPassword);
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') checkPassword(); });
+
+      if (sessionStorage.getItem('co_auth') === '1') {
+        gate.classList.add('hidden');
+        if (appEl) appEl.classList.remove('hidden');
+      }
+    })();
+  </script>
+
+  <!-- App Content (hidden until authenticated) -->
+  <div id="app-content" class="hidden">
+
   <!-- Loading Overlay -->
   <div id="loading-overlay" class="loading-overlay">
     <div class="spinner"></div>
@@ -158,6 +219,8 @@
   <footer class="app-footer">
     <a href="https://www.perplexity.ai/computer" target="_blank" rel="noopener noreferrer">Created with Perplexity Computer</a>
   </footer>
+
+  </div><!-- /app-content -->
 
   <script src="app.js"></script>
 </body>

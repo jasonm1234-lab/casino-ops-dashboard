@@ -841,9 +841,13 @@ async function manualRefresh() {
 }
 
 // ---- Init ----
-(async function init() {
+async function initApp() {
   await loadData();
-
   // Auto-refresh every 5 minutes
   refreshTimer = setInterval(() => loadData(true), REFRESH_INTERVAL);
-})();
+}
+
+// Auto-init if already authenticated (session persists within tab)
+if (sessionStorage.getItem('co_auth') === '1') {
+  initApp();
+}

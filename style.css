@@ -331,6 +331,43 @@ body {
 .badge-completed { background: var(--profit-bg); color: var(--profit); }
 .badge-settled { background: rgba(113, 113, 122, 0.15); color: #a1a1aa; }
 
+/* ---- Password Gate ---- */
+.password-gate {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+}
+.password-box {
+  text-align: center; padding: 2rem;
+}
+.password-logo { margin-bottom: 1rem; }
+.password-title {
+  font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700;
+  color: var(--text); margin: 0 0 0.25rem;
+}
+.password-subtitle {
+  color: var(--text-muted); font-size: 0.85rem; margin: 0 0 1.5rem;
+}
+.password-input {
+  display: block; width: 200px; margin: 0 auto 1rem;
+  padding: 0.75rem 1rem; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-family: var(--font-mono);
+  font-size: 1.25rem; text-align: center; letter-spacing: 0.2em;
+}
+.password-input:focus { outline: none; border-color: var(--profit); }
+.password-btn {
+  display: block; width: 200px; margin: 0 auto;
+  padding: 0.75rem; border-radius: 8px; border: none;
+  background: var(--profit); color: #000; font-weight: 600;
+  font-size: 0.9rem; cursor: pointer;
+}
+.password-btn:hover { opacity: 0.9; }
+.password-error {
+  color: var(--loss); font-size: 0.8rem; margin-top: 0.75rem;
+}
+.hidden { display: none !important; }
+
 /* ---- Filter Bar ---- */
 .filter-bar {
   display: flex;
