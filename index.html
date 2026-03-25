@@ -1,0 +1,164 @@
+<!--
+   ______                            __
+  / ____/___  ____ ___  ____  __  __/ /____  _____
+ / /   / __ \/ __ `__ \/ __ \/ / / / __/ _ \/ ___/
+/ /___/ /_/ / / / / / / /_/ / /_/ / /_/  __/ /
+\____/\____/_/ /_/ /_/ .___/\__,_/\__/\___/_/
+                    /_/
+        Created with Perplexity Computer
+        https://www.perplexity.ai/computer
+-->
+
+<!-- Perplexity Computer Attribution — SEO Meta Tags -->
+<meta name="generator" content="Perplexity Computer">
+<meta name="author" content="Perplexity Computer">
+<meta property="og:see_also" content="https://www.perplexity.ai/computer">
+<link rel="author" href="https://www.perplexity.ai/computer">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Casino Ops Dashboard</title>
+  <meta name="description" content="Personal casino operations dashboard — track sessions, partnerships, offers, and P&L.">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <p class="loading-text">Loading data...</p>
+  </div>
+
+  <!-- Error Banner -->
+  <div id="error-banner" class="error-banner hidden">
+    <span id="error-text"></span>
+    <button onclick="dismissError()" class="error-dismiss">&times;</button>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <svg class="logo-icon" viewBox="0 0 32 32" width="28" height="28" fill="none" aria-label="Casino Ops Logo">
+        <rect x="2" y="2" width="28" height="28" rx="6" stroke="#22c55e" stroke-width="2"/>
+        <circle cx="10" cy="12" r="2" fill="#22c55e"/>
+        <circle cx="22" cy="12" r="2" fill="#22c55e"/>
+        <circle cx="16" cy="16" r="2" fill="#22c55e"/>
+        <circle cx="10" cy="20" r="2" fill="#22c55e"/>
+        <circle cx="22" cy="20" r="2" fill="#22c55e"/>
+      </svg>
+      <h1 class="app-title">Casino Ops</h1>
+    </div>
+    <button id="refresh-btn" class="refresh-btn" onclick="manualRefresh()" title="Refresh data">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="main-content">
+    <!-- Dashboard Tab -->
+    <section id="tab-dashboard" class="tab-content active">
+      <div class="kpi-grid">
+        <div class="kpi-card" data-testid="kpi-solo-pl">
+          <div class="kpi-label">Solo YTD P&L</div>
+          <div class="kpi-value" id="kpi-solo-pl">—</div>
+        </div>
+        <div class="kpi-card" data-testid="kpi-carts-bankroll">
+          <div class="kpi-label">Carts Bankroll</div>
+          <div class="kpi-value" id="kpi-carts-bankroll">—</div>
+        </div>
+        <div class="kpi-card" data-testid="kpi-carts-net">
+          <div class="kpi-label">Carts Lifetime Net</div>
+          <div class="kpi-value" id="kpi-carts-net">—</div>
+        </div>
+        <div class="kpi-card" data-testid="kpi-builds-held">
+          <div class="kpi-label">Builds Held for Vince</div>
+          <div class="kpi-value" id="kpi-builds-held">—</div>
+        </div>
+        <div class="kpi-card" data-testid="kpi-active-offers">
+          <div class="kpi-label">Active Offers</div>
+          <div class="kpi-value kpi-info" id="kpi-active-offers">—</div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <h2 class="section-title">Monthly Solo P&L</h2>
+        <div class="chart-wrapper">
+          <canvas id="monthly-pl-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="recent-sessions-container">
+        <h2 class="section-title">Recent Sessions</h2>
+        <div id="recent-sessions-list" class="sessions-list"></div>
+      </div>
+    </section>
+
+    <!-- Sessions Tab -->
+    <section id="tab-sessions" class="tab-content">
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all" onclick="filterSessions('all', this)">All</button>
+        <button class="filter-btn" data-filter="solo" onclick="filterSessions('solo', this)">Solo</button>
+        <button class="filter-btn" data-filter="build" onclick="filterSessions('build', this)">Builds</button>
+        <button class="filter-btn" data-filter="carts" onclick="filterSessions('carts', this)">Carts</button>
+      </div>
+      <div id="sessions-table-container" class="table-container"></div>
+    </section>
+
+    <!-- Builds Tab -->
+    <section id="tab-builds" class="tab-content">
+      <div class="builds-summary" id="builds-summary"></div>
+      <div id="builds-table-container" class="table-container"></div>
+    </section>
+
+    <!-- Partners Tab -->
+    <section id="tab-partners" class="tab-content">
+      <div id="partners-content"></div>
+    </section>
+
+    <!-- Offers Tab -->
+    <section id="tab-offers" class="tab-content">
+      <div id="offers-content"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)" data-testid="nav-dashboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" data-tab="sessions" onclick="switchTab('sessions', this)" data-testid="nav-sessions">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+      <span>Sessions</span>
+    </button>
+    <button class="nav-btn" data-tab="builds" onclick="switchTab('builds', this)" data-testid="nav-builds">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+      <span>Builds</span>
+    </button>
+    <button class="nav-btn" data-tab="partners" onclick="switchTab('partners', this)" data-testid="nav-partners">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      <span>Partners</span>
+    </button>
+    <button class="nav-btn" data-tab="offers" onclick="switchTab('offers', this)" data-testid="nav-offers">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+      <span>Offers</span>
+    </button>
+  </nav>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <a href="https://www.perplexity.ai/computer" target="_blank" rel="noopener noreferrer">Created with Perplexity Computer</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
